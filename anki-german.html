@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#090e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anki DE">
+<title>مولّد بطاقات Anki الألمانية</title>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "مولّد بطاقات Anki الألمانية",
+  short_name: "Anki DE",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#090e14",
+  theme_color: "#090e14",
+  description: "أداة لتوليد بطاقات Anki للمفردات الألمانية",
+  icons: [{
+    src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%23090e14'/><text x='96' y='130' font-size='110' text-anchor='middle' fill='%234FC3F7'>🇩🇪</text></svg>`),
+    sizes: "192x192", type: "image/svg+xml"
+  }]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestUrl = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest'; link.href = manifestUrl;
+document.head.appendChild(link);
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Fira+Code:wght@400;500;600&display=swap">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #090e14;
+  --blue: #4FC3F7;
+  --pink: #F48FB1;
+  --green: #90EE90;
+  --teal: #80DEEA;
+  --purple: #CE93D8;
+  --gold: #FFAB40;
+}
+
+body {
+  background: radial-gradient(ellipse at 20% 10%, #0d2137 0%, #090e14 50%, #0a0d0a 100%);
+  min-height: 100vh;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  color: #ccc;
+  padding: 24px 14px 48px;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #0d1520; }
+::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 4px; }
+
+/* ── HEADER ── */
+.header { text-align: center; margin-bottom: 28px; }
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(20px, 5vw, 28px);
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--blue), var(--teal), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+}
+.header p { color: #37474F; font-size: 12px; }
+
+/* ── INPUT BOX ── */
+.input-box {
+  max-width: 520px; margin: 0 auto 24px;
+  background: rgba(13,27,42,0.85);
+  border-radius: 14px;
+  border: 1px solid rgba(79,195,247,0.12);
+  padding: 18px;
+  backdrop-filter: blur(10px);
+}
+.input-label {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.input-label span:first-child { color: var(--blue); font-size: 13px; font-weight: 600; }
+.input-label span:last-child { color: #37474F; font-size: 12px; }
+
+textarea {
+  width: 100%; min-height: 140px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 9px;
+  color: #E8EAF6;
+  font-family: 'Fira Code', monospace;
+  font-size: 14px;
+  padding: 12px 14px;
+  resize: vertical;
+  outline: none;
+  line-height: 1.7;
+  direction: ltr;
+}
+textarea::placeholder { color: #37474F; }
+
+/* ── PROGRESS ── */
+.progress-wrap { margin-top: 12px; }
+.progress-labels { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+.progress-labels span:first-child { color: #546E7A; }
+.progress-labels span:last-child { color: var(--blue); }
+.progress-track { background: #0d1f30; border-radius: 99px; height: 5px; overflow: hidden; }
+.progress-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #1565C0, var(--blue));
+  transition: width .4s ease;
+}
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end; flex-wrap: wrap; }
+
+.btn {
+  border: none; border-radius: 10px; padding: 11px 22px;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: linear-gradient(135deg,#1565C0,#0277BD); color: #fff; }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(2,119,189,0.4); }
+.btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+.btn-export { background: linear-gradient(135deg,#1B5E20,#2E7D32); color: #fff; }
+.btn-export:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(46,125,50,0.4); }
+
+/* ── ERROR ── */
+.error-box {
+  margin-top: 10px;
+  background: rgba(239,83,80,0.1); border: 1px solid rgba(239,83,80,0.3);
+  border-radius: 8px; padding: 10px 14px; color: #EF5350; font-size: 13px;
+}
+
+/* ── STATUS ── */
+.status-line { text-align: center; color: #4CAF50; font-size: 13px; margin-bottom: 18px; }
+
+/* ── CARDS GRID ── */
+.cards-grid {
+  max-width: 900px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+/* ── FLIP CARD ── */
+.flip-card { perspective: 1200px; cursor: pointer; }
+.flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+}
+.flip-inner.flipped { transform: rotateY(180deg); }
+.flip-front, .flip-back {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 14px; overflow-y: auto; padding: 18px 20px;
+}
+.flip-back { transform: rotateY(180deg); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card-appear { animation: fadeUp .4s ease forwards; }
+
+/* ── TAG ── */
+.tag {
+  display: inline-flex; align-items: center;
+  border-radius: 5px; padding: 2px 8px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px; white-space: nowrap;
+}
+.tag-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+
+/* ── CARD CONTENT ── */
+.word-title {
+  font-family: 'Fira Code', monospace;
+  font-weight: 700; font-size: 19px; margin-bottom: 6px;
+}
+.plural-line { font-family: 'Fira Code', monospace; font-size: 12px; color: #546E7A; margin-bottom: 8px; }
+.divider { border-top: 1px solid rgba(255,255,255,0.07); margin: 8px 0; }
+.sentence-row { display: flex; gap: 8px; margin-bottom: 7px; align-items: flex-start; }
+.sentence-num { font-family: 'Fira Code', monospace; font-size: 11px; min-width: 18px; padding-top: 2px; }
+.sentence-text { font-size: 13px; line-height: 1.65; color: #B0BEC5; }
+.flip-hint { text-align: center; color: #263238; font-size: 10px; margin-top: 8px; font-family: monospace; }
+
+.meaning-block {
+  border-radius: 8px; padding: 9px 12px; margin-bottom: 7px;
+  background: rgba(255,255,255,0.025); direction: rtl;
+}
+.meaning-title { font-size: 13px; font-weight: 600; color: #FFCC80; margin-bottom: 3px; }
+.meaning-ar { font-size: 12px; color: #78909C; line-height: 1.6; }
+
+.notes-box {
+  background: rgba(255,171,64,0.06); border-radius: 7px;
+  padding: 8px 12px; border: 1px solid rgba(255,171,64,0.2);
+  direction: rtl; margin-top: 6px; color: var(--gold); font-size: 12px;
+}
+
+.conj-section { margin-top: 8px; }
+.conj-label { font-family: 'Fira Code', monospace; font-size: 12px; color: #EF9A9A; margin-bottom: 5px; }
+.conj-row { display: flex; gap: 12px; font-size: 12px; margin-bottom: 3px; font-family: 'Fira Code', monospace; }
+.conj-pronoun { color: #546E7A; min-width: 35px; }
+.conj-value { color: var(--teal); }
+
+/* ── IMPORT GUIDE ── */
+.guide-box {
+  max-width: 520px; margin: 28px auto 0;
+  background: rgba(27,94,32,0.1); border: 1px solid rgba(76,175,80,0.2);
+  border-radius: 12px; padding: 16px 18px; direction: rtl;
+}
+.guide-title { color: #81C784; font-weight: 600; margin-bottom: 10px; font-size: 14px; }
+.guide-row { display: flex; gap: 10px; margin-bottom: 6px; align-items: flex-start; }
+.guide-num { color: #4CAF50; min-width: 20px; font-size: 13px; }
+.guide-text { color: #A5D6A7; font-size: 13px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.88);
+  z-index: 1000; display: flex;
+  align-items: center; justify-content: center; padding: 14px;
+}
+.modal-box {
+  background: #0d1b2a;
+  border: 1px solid rgba(79,195,247,0.25);
+  border-radius: 16px; padding: 22px;
+  width: 100%; max-width: 640px; max-height: 90vh;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--blue); }
+.modal-close {
+  background: rgba(255,255,255,0.06); border: none; border-radius: 7px;
+  color: #78909C; font-size: 17px; cursor: pointer; padding: 2px 10px; line-height: 1.4;
+}
+.modal-hint {
+  background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,0.06);
+  font-size: 11px; color: #546E7A; font-family: 'Fira Code', monospace;
+  line-height: 1.6; direction: rtl;
+}
+.modal-csv {
+  flex: 1; min-height: 260px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px; color: #B0BEC5;
+  font-family: 'Fira Code', monospace; font-size: 11px;
+  padding: 12px 14px; resize: none; outline: none;
+  direction: ltr; line-height: 1.6;
+}
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
+.btn-cancel {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 9px; color: #78909C; padding: 10px 18px; cursor: pointer;
+  font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 14px;
+}
+.btn-copy {
+  border: none; border-radius: 9px; color: #fff;
+  padding: 10px 22px; cursor: pointer;
+  font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 14px; font-weight: 600;
+  transition: background .3s;
+}
+
+/* ── PWA INSTALL BANNER ── */
+.install-banner {
+  max-width: 520px; margin: 0 auto 20px;
+  background: rgba(21,101,192,0.15);
+  border: 1px solid rgba(79,195,247,0.25);
+  border-radius: 12px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  direction: rtl;
+}
+.install-banner span { font-size: 13px; color: #90CAF9; flex: 1; }
+.btn-install {
+  background: linear-gradient(135deg,#1565C0,#0277BD); color: #fff;
+  border: none; border-radius: 8px; padding: 8px 16px;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>مولّد بطاقات Anki الألمانية</h1>
+  <p>أدخل الكلمات — احصل على بطاقات جاهزة للتحميل على AnkiDroid</p>
+</div>
+
+<!-- PWA Install Banner (shown when installable) -->
+<div class="install-banner" id="installBanner" style="display:none">
+  <span>📲 ثبّت التطبيق على هاتفك للوصول السريع</span>
+  <button class="btn-install" id="installBtn">تثبيت</button>
+</div>
+
+<div class="input-box">
+  <div class="input-label">
+    <span>الكلمات</span>
+    <span id="wordCount">0 كلمة</span>
+  </div>
+  <textarea id="wordInput" placeholder="أدخل كل كلمة في سطر:
+
+Haus
+laufen
+schön
+arbeiten
+die Schule"></textarea>
+
+  <div class="progress-wrap" id="progressWrap" style="display:none">
+    <div class="progress-labels">
+      <span id="statusText">جاري المعالجة...</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="error-box" id="errorBox" style="display:none"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-export" id="exportBtn" style="display:none" onclick="openCsvModal()">⬇ تصدير CSV</button>
+    <button class="btn btn-primary" id="generateBtn" onclick="generate()">توليد البطاقات ✦</button>
+  </div>
+</div>
+
+<div class="status-line" id="statusLine" style="display:none"></div>
+<div class="cards-grid" id="cardsGrid"></div>
+<div class="guide-box" id="guideBox" style="display:none">
+  <div class="guide-title">طريقة الاستيراد في AnkiDroid</div>
+  <div class="guide-row"><span class="guide-num">1.</span><span class="guide-text">حمّل ملف CSV</span></div>
+  <div class="guide-row"><span class="guide-num">2.</span><span class="guide-text">افتح AnkiDroid ← القائمة ← استيراد ملف</span></div>
+  <div class="guide-row"><span class="guide-num">3.</span><span class="guide-text">اختر الملف المحمّل</span></div>
+  <div class="guide-row"><span class="guide-num">4.</span><span class="guide-text">نوع النموذج: Basic (أمامي/خلفي)</span></div>
+  <div class="guide-row"><span class="guide-num">5.</span><span class="guide-text">الفاصل: فاصلة منقوطة ( ; )</span></div>
+  <div class="guide-row"><span class="guide-num">6.</span><span class="guide-text">✓ استيراد</span></div>
+</div>
+
+<!-- CSV Modal -->
+<div class="modal-overlay" id="csvModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">تصدير CSV</span>
+      <button class="modal-close" onclick="closeCsvModal()">✕</button>
+    </div>
+    <div class="modal-hint">
+      اضغط "تحميل مباشر" لحفظ الملف — أو انسخ النص وأحفظه يدوياً بامتداد <span style="color:var(--teal)">.csv</span>
+    </div>
+    <textarea class="modal-csv" id="csvContent" readonly></textarea>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeCsvModal()">إغلاق</button>
+      <button class="btn-copy" id="copyBtn"
+        style="background:linear-gradient(135deg,#1565C0,#0277BD)"
+        onclick="copyCSV()">نسخ الكل</button>
+      <button class="btn-copy"
+        style="background:linear-gradient(135deg,#4A148C,#6A1B9A)"
+        onclick="downloadCSV()">⬇ تحميل مباشر</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── CONSTANTS ── */
+const GENDER = {
+  der: { color:"#4FC3F7", label:"مذكر" },
+  die: { color:"#F48FB1", label:"مؤنث" },
+  das: { color:"#90EE90", label:"محايد" },
+};
+
+const SYS = `أنت خبير في اللغة الألمانية. حلل قائمة كلمات وأنتج بيانات بطاقات Anki بـ JSON صارم.
+
+للأسماء (noun):
+{"type":"noun","article":"der/die/das","singular":"...","plural":"die ...","usage":"رسمي/عامي/محايد","sentences":[{"de":"...","ar":"...","meaning":"معنى قصير بالعربية"}],"notes":"... أو null"}
+
+للأفعال (verb):
+{"type":"verb","infinitive":"...","usage":"...","sentences":[{"de":"...","ar":"...","meaning":"..."}],"conjugations":[للشاذ فقط في المضارع Präsens: {"pronoun":"ich/du/er/wir/ihr/sie","value":"الصيغة الشاذة"}],"notes":"... أو null"}
+
+للصفات (adj):
+{"type":"adj","adjective":"...","usage":"...","sentences":[{"de":"...","ar":"...","meaning":"..."}],"notes":"... أو null"}
+
+قواعد صارمة:
+- جملتان على الأقل لكل كلمة، تغطيان معاني مختلفة إذا وُجدت
+- الجمل واقعية ومفيدة
+- للأفعال الشاذة في المضارع: اذكر الضمائر ذات التصريف الشاذ فقط مع قيمتها
+- إذا كان الفعل منتظماً تماماً: conjugations = []
+- أجب بـ JSON array فقط، بدون أي نص أو markdown إطلاقاً`;
+
+/* ── STATE ── */
+let allCards = [];
+
+/* ── WORD COUNT ── */
+document.getElementById('wordInput').addEventListener('input', function() {
+  const wc = this.value.trim().split(/\s*\n\s*/).filter(Boolean).length;
+  document.getElementById('wordCount').textContent = wc + ' كلمة';
+});
+
+/* ── PROGRESS ── */
+function setProgress(pct, msg) {
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('statusText').textContent = msg;
+}
+
+/* ── GENERATE ── */
+async function generate() {
+  const words = document.getElementById('wordInput').value.trim();
+  if (!words) return;
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true; btn.textContent = 'جاري التوليد...';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('cardsGrid').innerHTML = '';
+  document.getElementById('exportBtn').style.display = 'none';
+  document.getElementById('statusLine').style.display = 'none';
+  document.getElementById('guideBox').style.display = 'none';
+  allCards = [];
+
+  setProgress(15, 'جاري إرسال الكلمات...');
+
+  try {
+    setProgress(35, 'جاري التحليل...');
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        system: SYS,
+        messages: [{ role: 'user', content: 'حلل هذه الكلمات وأنتج البطاقات:\n\n' + words }]
+      })
+    });
+
+    setProgress(75, 'جاري بناء البطاقات...');
+    const data = await res.json();
+    const raw = (data.content?.find(b => b.type === 'text')?.text) || '[]';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    allCards = JSON.parse(clean);
+
+    setProgress(100, '✓ تم');
+    renderCards(allCards);
+
+    const sl = document.getElementById('statusLine');
+    sl.textContent = '✓ تم توليد ' + allCards.length + ' بطاقة';
+    sl.style.display = 'block';
+
+    document.getElementById('exportBtn').style.display = 'block';
+    document.getElementById('exportBtn').textContent = '⬇ تصدير CSV (' + allCards.length + ')';
+    document.getElementById('guideBox').style.display = 'block';
+
+    setTimeout(() => { document.getElementById('progressWrap').style.display = 'none'; }, 1200);
+
+  } catch(e) {
+    const eb = document.getElementById('errorBox');
+    eb.textContent = 'خطأ: ' + e.message;
+    eb.style.display = 'block';
+    document.getElementById('progressWrap').style.display = 'none';
+  }
+
+  btn.disabled = false; btn.textContent = 'توليد البطاقات ✦';
+}
+
+/* ── RENDER CARDS ── */
+function renderCards(cards) {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  cards.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.innerHTML = buildCardHTML(card, i);
+    const wrapper = el.firstChild;
+    wrapper.style.animationDelay = (i * 0.07) + 's';
+    grid.appendChild(wrapper);
+  });
+}
+
+function buildCardHTML(card, idx) {
+  if (card.type === 'noun') return buildNounCard(card, idx);
+  if (card.type === 'verb') return buildVerbCard(card, idx);
+  if (card.type === 'adj')  return buildAdjCard(card, idx);
+  return '';
+}
+
+function gStyle(article) {
+  return GENDER[(article||'').toLowerCase()] || { color:'#aaa', label:'' };
+}
+
+function tag(label, color) {
+  return `<span class="tag" style="color:${color};background:${color}22;border:1px solid ${color}44">${label}</span>`;
+}
+
+function sentencesFront(sentences, color) {
+  return sentences.map((s,i) =>
+    `<div class="sentence-row">
+      <span class="sentence-num" style="color:${color}">${i+1}—</span>
+      <span class="sentence-text">${esc(s.de)}</span>
+    </div>`
+  ).join('');
+}
+
+function meaningsBack(sentences, borderColor) {
+  return sentences.map((s,i) =>
+    `<div class="meaning-block" style="border-right:3px solid ${borderColor}55">
+      <div class="meaning-title">${esc(s.meaning)}</div>
+      <div class="meaning-ar">${i+1}– ${esc(s.ar)}</div>
+    </div>`
+  ).join('');
+}
+
+function notesHTML(notes) {
+  return notes ? `<div class="notes-box">• ${esc(notes)}</div>` : '';
+}
+
+function buildNounCard(c, idx) {
+  const g = gStyle(c.article);
+  const h = Math.max(250, 150 + c.sentences.length * 56);
+  return `
+  <div class="flip-card card-appear" style="height:${h}px" onclick="this.querySelector('.flip-inner').classList.toggle('flipped')">
+    <div class="flip-inner" style="height:${h}px">
+      <div class="flip-front" style="background:linear-gradient(145deg,#0d1b2a,#112236);border:1px solid ${g.color}28">
+        <div class="tag-row">${tag('Nomen','#4FC3F7')}${tag(g.label, g.color)}</div>
+        <div class="word-title" style="color:${g.color}">${esc(c.article)} ${esc(c.singular)}</div>
+        ${c.plural ? `<div class="plural-line">Pl: <span style="color:#78909C">${esc(c.plural)}</span></div>` : ''}
+        <div class="divider"></div>
+        ${sentencesFront(c.sentences, g.color)}
+        <div class="flip-hint">◈ اضغط للتقليب</div>
+      </div>
+      <div class="flip-back" style="background:linear-gradient(145deg,#130f0a,#1a1510);border:1px solid rgba(255,171,64,0.15)">
+        <div class="tag-row">${tag('المعنى','#FFAB40')}${c.usage ? tag(c.usage,'#CE93D8') : ''}</div>
+        ${meaningsBack(c.sentences, g.color)}
+        ${notesHTML(c.notes)}
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildVerbCard(c, idx) {
+  const isIr = c.conjugations && c.conjugations.length > 0;
+  const h = Math.max(250, 160 + c.sentences.length * 56 + (isIr ? c.conjugations.length * 26 : 0));
+  const conjHTML = isIr ? `
+    <div class="conj-section">
+      <div class="divider"></div>
+      <div class="conj-label">Unregelmäßig (Präsens):</div>
+      ${c.conjugations.map(x => `<div class="conj-row"><span class="conj-pronoun">${esc(x.pronoun)}</span><span class="conj-value">${esc(x.value)}</span></div>`).join('')}
+    </div>` : '';
+  return `
+  <div class="flip-card card-appear" style="height:${h}px" onclick="this.querySelector('.flip-inner').classList.toggle('flipped')">
+    <div class="flip-inner" style="height:${h}px">
+      <div class="flip-front" style="background:linear-gradient(145deg,#0a1a1a,#0e2020);border:1px solid rgba(128,222,234,0.2)">
+        <div class="tag-row">${tag('Verb','#80DEEA')}${tag(isIr?'غير منتظم ⚠️':'منتظم ✓', isIr?'#EF9A9A':'#A5D6A7')}</div>
+        <div class="word-title" style="color:#80DEEA">${esc(c.infinitive)}</div>
+        <div class="divider"></div>
+        ${sentencesFront(c.sentences, '#80DEEA')}
+        <div class="flip-hint">◈ اضغط للتقليب</div>
+      </div>
+      <div class="flip-back" style="background:linear-gradient(145deg,#0a1212,#0f1a18);border:1px solid rgba(128,222,234,0.12)">
+        <div class="tag-row">${tag('المعنى','#FFAB40')}${c.usage ? tag(c.usage,'#CE93D8') : ''}</div>
+        ${meaningsBack(c.sentences, '#80DEEA')}
+        ${notesHTML(c.notes)}
+        ${conjHTML}
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildAdjCard(c, idx) {
+  const h = Math.max(230, 140 + c.sentences.length * 56);
+  return `
+  <div class="flip-card card-appear" style="height:${h}px" onclick="this.querySelector('.flip-inner').classList.toggle('flipped')">
+    <div class="flip-inner" style="height:${h}px">
+      <div class="flip-front" style="background:linear-gradient(145deg,#130a1a,#1a1025);border:1px solid rgba(206,147,216,0.2)">
+        <div class="tag-row">${tag('Adjektiv','#CE93D8')}<span></span></div>
+        <div class="word-title" style="color:#CE93D8">${esc(c.adjective)}</div>
+        <div class="divider"></div>
+        ${sentencesFront(c.sentences, '#CE93D8')}
+        <div class="flip-hint">◈ اضغط للتقليب</div>
+      </div>
+      <div class="flip-back" style="background:linear-gradient(145deg,#12080e,#1a0f18);border:1px solid rgba(206,147,216,0.12)">
+        <div class="tag-row">${tag('المعنى','#FFAB40')}${c.usage ? tag(c.usage,'#CE93D8') : ''}</div>
+        ${meaningsBack(c.sentences, '#CE93D8')}
+        ${notesHTML(c.notes)}
+      </div>
+    </div>
+  </div>`;
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── CSV BUILDERS ── */
+function buildNounFront(c) {
+  const g = gStyle(c.article);
+  return `<div style="font-family:monospace;background:#0d1b2a;border-radius:12px;padding:18px;border:1px solid ${g.color}28"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="background:#4FC3F722;color:#4FC3F7;border:1px solid #4FC3F744;border-radius:5px;padding:2px 8px;font-size:11px">Nomen</span><span style="background:${g.color}22;color:${g.color};border:1px solid ${g.color}44;border-radius:5px;padding:2px 8px;font-size:11px">${g.label}</span></div><div style="margin-bottom:6px"><span style="color:${g.color};font-weight:700;font-size:20px">${c.article} ${c.singular}</span></div>${c.plural?`<div style="color:#546E7A;font-size:12px;margin-bottom:10px">Pl: <span style="color:#78909C">${c.plural}</span></div>`:''}<hr style="border-color:rgba(255,255,255,0.07);margin:8px 0">${c.sentences.map((s,i)=>`<div style="margin-bottom:6px"><span style="color:${g.color};font-size:12px">${i+1}— </span><span style="color:#B0BEC5;font-size:13px">${s.de}</span></div>`).join('')}</div>`;
+}
+function buildNounBack(c) {
+  const g = gStyle(c.article);
+  return `<div style="font-family:'IBM Plex Sans Arabic',sans-serif;background:#1a1510;border-radius:12px;padding:18px;border:1px solid rgba(255,171,64,0.15)"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="background:#FFAB4022;color:#FFAB40;border:1px solid #FFAB4044;border-radius:5px;padding:2px 8px;font-size:11px">المعنى</span>${c.usage?`<span style="background:#CE93D822;color:#CE93D8;border:1px solid #CE93D844;border-radius:5px;padding:2px 8px;font-size:11px">${c.usage}</span>`:''}</div>${c.sentences.map((s,i)=>`<div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:9px 12px;margin-bottom:7px;border-right:3px solid ${g.color}55;direction:rtl"><div style="color:#FFCC80;font-size:13px;font-weight:600;margin-bottom:3px">${s.meaning}</div><div style="color:#78909C;font-size:12px">${i+1}– ${s.ar}</div></div>`).join('')}${c.notes?`<div style="background:rgba(255,171,64,0.06);border-radius:7px;padding:8px 12px;border:1px solid rgba(255,171,64,0.2);direction:rtl;margin-top:6px"><span style="color:#FFAB40;font-size:12px">• ${c.notes}</span></div>`:''}</div>`;
+}
+function buildVerbFront(c) {
+  const ir = c.conjugations && c.conjugations.length > 0;
+  return `<div style="font-family:monospace;background:#0e2020;border-radius:12px;padding:18px;border:1px solid rgba(128,222,234,0.2)"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="background:#80DEEA22;color:#80DEEA;border:1px solid #80DEEA44;border-radius:5px;padding:2px 8px;font-size:11px">Verb</span><span style="background:${ir?'#EF9A9A22':'#A5D6A722'};color:${ir?'#EF9A9A':'#A5D6A7'};border:1px solid ${ir?'#EF9A9A44':'#A5D6A744'};border-radius:5px;padding:2px 8px;font-size:11px">${ir?'غير منتظم ⚠️':'منتظم ✓'}</span></div><div style="color:#80DEEA;font-weight:700;font-size:20px;margin-bottom:10px">${c.infinitive}</div><hr style="border-color:rgba(255,255,255,0.07);margin:8px 0">${c.sentences.map((s,i)=>`<div style="margin-bottom:6px"><span style="color:#80DEEA;font-size:12px">${i+1}— </span><span style="color:#B0BEC5;font-size:13px">${s.de}</span></div>`).join('')}</div>`;
+}
+function buildVerbBack(c) {
+  const ir = c.conjugations && c.conjugations.length > 0;
+  return `<div style="font-family:'IBM Plex Sans Arabic',sans-serif;background:#0f1a18;border-radius:12px;padding:18px;border:1px solid rgba(128,222,234,0.12)"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="background:#FFAB4022;color:#FFAB40;border:1px solid #FFAB4044;border-radius:5px;padding:2px 8px;font-size:11px">المعنى</span>${c.usage?`<span style="background:#CE93D822;color:#CE93D8;border:1px solid #CE93D844;border-radius:5px;padding:2px 8px;font-size:11px">${c.usage}</span>`:''}</div>${c.sentences.map((s,i)=>`<div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:9px 12px;margin-bottom:7px;border-right:3px solid rgba(128,222,234,0.4);direction:rtl"><div style="color:#FFCC80;font-size:13px;font-weight:600;margin-bottom:3px">${s.meaning}</div><div style="color:#78909C;font-size:12px">${i+1}– ${s.ar}</div></div>`).join('')}${c.notes?`<div style="background:rgba(255,171,64,0.06);border-radius:7px;padding:8px 12px;border:1px solid rgba(255,171,64,0.2);direction:rtl;margin-top:6px"><span style="color:#FFAB40;font-size:12px">• ${c.notes}</span></div>`:''}${ir?`<hr style="border-color:rgba(255,255,255,0.07);margin:10px 0"><div style="color:#EF9A9A;font-size:12px;margin-bottom:5px;font-family:monospace">Unregelmäßig (Präsens):</div>${c.conjugations.map(x=>`<div style="display:flex;gap:12px;font-size:12px;margin-bottom:3px;font-family:monospace"><span style="color:#546E7A;min-width:35px">${x.pronoun}</span><span style="color:#80DEEA">${x.value}</span></div>`).join('')}`:''}</div>`;
+}
+function buildAdjFront(c) {
+  return `<div style="font-family:monospace;background:#1a1025;border-radius:12px;padding:18px;border:1px solid rgba(206,147,216,0.2)"><div style="margin-bottom:10px"><span style="background:#CE93D822;color:#CE93D8;border:1px solid #CE93D844;border-radius:5px;padding:2px 8px;font-size:11px">Adjektiv</span></div><div style="color:#CE93D8;font-weight:700;font-size:20px;margin-bottom:10px">${c.adjective}</div><hr style="border-color:rgba(255,255,255,0.07);margin:8px 0">${c.sentences.map((s,i)=>`<div style="margin-bottom:6px"><span style="color:#CE93D8;font-size:12px">${i+1}— </span><span style="color:#B0BEC5;font-size:13px">${s.de}</span></div>`).join('')}</div>`;
+}
+function buildAdjBack(c) {
+  return `<div style="font-family:'IBM Plex Sans Arabic',sans-serif;background:#1a0f18;border-radius:12px;padding:18px;border:1px solid rgba(206,147,216,0.12)"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="background:#FFAB4022;color:#FFAB40;border:1px solid #FFAB4044;border-radius:5px;padding:2px 8px;font-size:11px">المعنى</span>${c.usage?`<span style="background:#CE93D822;color:#CE93D8;border:1px solid #CE93D844;border-radius:5px;padding:2px 8px;font-size:11px">${c.usage}</span>`:''}</div>${c.sentences.map((s,i)=>`<div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:9px 12px;margin-bottom:7px;border-right:3px solid rgba(206,147,216,0.4);direction:rtl"><div style="color:#FFCC80;font-size:13px;font-weight:600;margin-bottom:3px">${s.meaning}</div><div style="color:#78909C;font-size:12px">${i+1}– ${s.ar}</div></div>`).join('')}${c.notes?`<div style="background:rgba(255,171,64,0.06);border-radius:7px;padding:8px 12px;border:1px solid rgba(255,171,64,0.2);direction:rtl;margin-top:6px"><span style="color:#FFAB40;font-size:12px">• ${c.notes}</span></div>`:''}</div>`;
+}
+
+function buildCSV(cards) {
+  const e = s => '"' + String(s).replace(/"/g, '""') + '"';
+  return cards.map(c => {
+    let f='', b='';
+    if (c.type==='noun') { f=buildNounFront(c); b=buildNounBack(c); }
+    else if (c.type==='verb') { f=buildVerbFront(c); b=buildVerbBack(c); }
+    else if (c.type==='adj')  { f=buildAdjFront(c); b=buildAdjBack(c); }
+    return e(f) + ';' + e(b);
+  }).join('\n');
+}
+
+/* ── MODAL ── */
+function openCsvModal() {
+  const csv = buildCSV(allCards);
+  document.getElementById('csvContent').value = csv;
+  document.getElementById('csvModal').style.display = 'flex';
+}
+function closeCsvModal() {
+  document.getElementById('csvModal').style.display = 'none';
+}
+
+function copyCSV() {
+  const txt = document.getElementById('csvContent').value;
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ تم النسخ!';
+    btn.style.background = 'linear-gradient(135deg,#1B5E20,#2E7D32)';
+    setTimeout(() => {
+      btn.textContent = 'نسخ الكل';
+      btn.style.background = 'linear-gradient(135deg,#1565C0,#0277BD)';
+    }, 2500);
+  });
+}
+
+function downloadCSV() {
+  const csv = '\uFEFF' + buildCSV(allCards);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'german_anki_cards.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ── PWA INSTALL ── */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').style.display = 'flex';
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') document.getElementById('installBanner').style.display = 'none';
+  deferredPrompt = null;
+});
+
+/* ── SERVICE WORKER (offline support) ── */
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'anki-de-v1';
+    const ASSETS = [self.location.pathname];
+    self.addEventListener('install', e => e.waitUntil(
+      caches.open(CACHE).then(c => c.addAll(ASSETS))
+    ));
+    self.addEventListener('fetch', e => e.respondWith(
+      caches.match(e.request).then(r => r || fetch(e.request))
+    ));
+  `;
+  const swBlob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+</script>
+</body>
+</html>
